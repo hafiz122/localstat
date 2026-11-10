@@ -29,9 +29,9 @@ codesign --verify --deep --strict "$candidate"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$candidate/Contents/Info.plist")" = "${version%%-*}"
 test "$(/usr/libexec/PlistBuddy -c 'Print :LocalStatReleaseVersion' "$candidate/Contents/Info.plist")" = "$version"
 test "$(/usr/libexec/PlistBuddy -c 'Print :LocalStatSourceCommit' "$candidate/Contents/Info.plist")" = "$(git rev-parse HEAD)"
-[[ "$(file "$candidate/Contents/MacOS/LocalStat")" == *arm64* ]]
-[[ "$(file "$candidate/Contents/Helpers/opensas")" == *arm64* ]]
-[[ "$("$candidate/Contents/Helpers/opensas" --version)" == localstat-"$version"+* ]]
+[[ "$(file "$candidate/Contents/MacOS/LocalStat")" == *arm64* ]] || exit 1
+[[ "$(file "$candidate/Contents/Helpers/opensas")" == *arm64* ]] || exit 1
+test "$("$candidate/Contents/Helpers/opensas" --version)" = "opensas localstat-$version+$(cut -c1-12 vendor/opensas/UPSTREAM_COMMIT)"
 for resource in LocalStat-LICENSE.txt OpenSAS-LICENSE.txt NOTICE.txt ASSET_LICENSES.md THIRD_PARTY_NOTICES.md COMPATIBILITY.md runtime-version.txt UPSTREAM_COMMIT LocalStat.icns localstat-logo.png; do
     test -s "$candidate/Contents/Resources/$resource"
 done
